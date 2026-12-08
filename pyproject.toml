@@ -1,0 +1,11 @@
+[project]
+name = "hermes-runtime-reliability"
+version = "0.1.0"
+description = "Eight Hermes Agent bug case studies, each with an offline reproducer, a fix and a regression test."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

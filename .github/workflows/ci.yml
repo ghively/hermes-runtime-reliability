@@ -1,0 +1,36 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Every bug reproduces and every fix passes (standard library only)
+        run: python -m hrr --no-color
+      - name: Regression tests
+        run: python -m unittest discover -s tests -v
+
+  upstream:
+    # Downloads the pinned upstream files (SHA-256 checked) and reads them as text.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Each case matches pinned Hermes Agent source
+        run: python -m hrr --no-color upstream
