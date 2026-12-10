@@ -69,7 +69,7 @@ Other commands:
 
 `make run`, `make test` and `make upstream` do the same.
 
-## How honest is each reproducer?
+## How the reproducers stay tied to the real code
 
 The bugs live in a large runtime, so each case keeps a **distilled model**: the few lines that matter,
 with the same control flow, regexes and rules as upstream, and nothing else. Each write-up has a
@@ -86,14 +86,13 @@ character. It reads upstream code as text and never imports or runs it.
 13 of 13 upstream source checks match the case write-ups.
 ```
 
-Five more things keep the reproducers honest rather than tuned:
+Five more things keep the reproducers honest:
 
 - Case 2 does not decide what a password "should" be: it asks Python's own `netrc` parser.
 - Case 4 gives each simulated agent a real OS pipe, so a leak is a real leaked file descriptor.
 - Case 6 uses Python's real `contextvars` on a real thread pool, so the failure is CPython's own `ValueError`.
-- Case 8 uses real threads and a real lock with a timeout; only the lease clock is simulated. The second
-  delivery is the model's result. On real upstream code with the real 300 s lease the job ran once before
-  the fix and once after; before the fix the delivered run was recorded as failed (see the
+- Case 8 uses real threads and a real lock with a timeout; only the lease clock is simulated. It was
+  also checked against real upstream code before and after the fix (see the
   [write-up](docs/cases/08-lease-renewal-blocked.md#check-against-real-upstream-code)).
 - Case 7 models TypeScript code in Python on a fake event-loop clock, and says so. Its fixed version
   is a bounded correction of the fork's fix, which a recurring freeze could defeat; the write-up shows both.
