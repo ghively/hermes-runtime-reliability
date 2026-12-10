@@ -36,6 +36,23 @@ delivery with a 60 s lease: the buggy heartbeat loses all three renewals before 
 and a second scheduler fires the job again at 60 s. The fixed heartbeat renews seven times and the
 job is delivered once. `python -m hrr upstream` confirms upstream main carries the same fix.
 
+## Check against real upstream code
+
+The double run above is what the distilled model shows. It was also checked against the real upstream
+code, before the fix (`476a45f4`) and after it (`87b013b2`), with the real 300 s lease, a 60 s heartbeat
+and a 420 s delivery, and a second scheduler that claims the job only when it is listed as due:
+
+- Before the fix the heartbeat waited 30 s on the fence, reported the lease lost at 90 s and stopped
+  renewing. The delivery landed, and the run was recorded as failed. That part of "What a user sees"
+  reproduced.
+- After the fix all 6 renewals succeeded and the run was recorded as ok.
+- The job ran **once** on both commits. During the delivery the second scheduler timed out on the fence,
+  and in the 150 s after it the job was not due again. The second delivery was not reproduced on real code
+  in that setup.
+
+So on real code the confirmed effect is a delivered run recorded as failed, with its lease no longer
+renewed. Whether a second run follows depends on what the next scheduler tick finds.
+
 ## How faithful the model is
 
 The fence, the store lock, the owner check and the renewal schedule are kept; the jobs file, the

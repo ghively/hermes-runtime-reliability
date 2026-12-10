@@ -91,7 +91,10 @@ Five more things keep the reproducers honest rather than tuned:
 - Case 2 does not decide what a password "should" be: it asks Python's own `netrc` parser.
 - Case 4 gives each simulated agent a real OS pipe, so a leak is a real leaked file descriptor.
 - Case 6 uses Python's real `contextvars` on a real thread pool, so the failure is CPython's own `ValueError`.
-- Case 8 uses real threads and a real lock with a timeout; only the lease clock is simulated.
+- Case 8 uses real threads and a real lock with a timeout; only the lease clock is simulated. The second
+  delivery is the model's result. On real upstream code with the real 300 s lease the job ran once before
+  the fix and once after; before the fix the delivered run was recorded as failed (see the
+  [write-up](docs/cases/08-lease-renewal-blocked.md#check-against-real-upstream-code)).
 - Case 7 models TypeScript code in Python on a fake event-loop clock, and says so. Its fixed version
   is a bounded correction of the fork's fix, which a recurring freeze could defeat; the write-up shows both.
 
