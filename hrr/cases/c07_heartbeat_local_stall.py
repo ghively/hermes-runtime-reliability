@@ -21,7 +21,8 @@ the idea but bounds it. A tick that arrives late kills only if the peer had alre
 deadline before the stall began; otherwise it waits for the I/O phase that follows it to read
 whatever arrived during the stall. In other words the peer is judged only up to the last moment
 this process was awake to read the socket (the previous tick, after which I/O ran), so a stall
-never counts against the peer, and is never forgiven more than once either.
+longer than the slack never counts against the peer, and is never forgiven more than once either.
+A shorter one still can, if the ack is about 40 s late as well; the write-up says so.
 
 The model is a deterministic event loop on a fake clock: timers before I/O, nothing runs during a
 stall, one ack per ping. It checks both directions: a live socket must never be killed, and a dead

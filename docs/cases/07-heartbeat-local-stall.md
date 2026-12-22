@@ -32,9 +32,14 @@ client keeps freezing, say 30 s of every minute, every stall restarts the window
 socket is never detected. The fixed version in this repo bounds it instead. A late tick kills only
 if the peer had already missed its deadline before the stall began; otherwise it waits for the I/O
 phase right after it, which reads whatever arrived during the stall. The peer is judged only up to
-the last moment this process was awake to read the socket, so a stall never counts against the
-peer, and it is never forgiven more than once. The fork's version is kept as `fork_tick` for
-comparison.
+the last moment this process was awake to read the socket, so a freeze longer than the slack never
+counts against the peer, and it is never forgiven more than once. The fork's version is kept as
+`fork_tick` for comparison.
+
+One gap remains. A freeze that makes a tick late by less than the 5 s slack is treated as no freeze.
+If the ack is also very late, about 40 s against the 45 s deadline, it can sit unread at that tick and
+a live socket is killed. A regression test records this. Closing it means judging the peer after the
+I/O phase instead of in the timer, which is a different fix from the one written up here.
 
 ## Evidence
 
