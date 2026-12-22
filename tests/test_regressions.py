@@ -164,6 +164,13 @@ class HeartbeatStall(unittest.TestCase):
         self.assertIsNone(c7.simulate(c7.fork_tick, alive=False, stalls=freezes, duration=3000))
         self.assertFalse(c7.check(c7.fork_tick).passed)
 
+    def test_short_freeze_with_a_very_late_ack_is_a_known_gap(self):
+        # The second freeze delays a tick by less than the slack, while the ack, 40 s late, sits unread.
+        # The write-up states this limit; if the fix ever covers it, update both.
+        freezes = [(11, 31), (68, 77)]
+        self.assertEqual(c7.simulate(c7.fixed, alive=True, stalls=freezes, ack_delay=40), 77)
+        self.assertIsNone(c7.simulate(c7.fixed, alive=True, stalls=freezes, ack_delay=30))
+
     def test_freeze_right_after_a_ping_keeps_a_live_socket(self):
         # The client sends a ping at 15 s and freezes from 16 s to 70 s, so the ack waits unread.
         self.assertIsNone(c7.simulate(c7.fixed, alive=True, stalls=[(16, 70)]))

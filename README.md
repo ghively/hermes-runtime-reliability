@@ -64,7 +64,7 @@ Other commands:
 |---|---|
 | `python -m hrr run 2` | One case only |
 | `python -m hrr list` | List the cases |
-| `python -m unittest discover -s tests -v` | The regression tests (31, plus one sub-check per case) |
+| `python -m unittest discover -s tests -v` | The regression tests |
 | `python -m hrr upstream` | Ties each case to real Hermes Agent source (below). The only command that uses the network |
 
 `make run`, `make test` and `make upstream` do the same.
@@ -92,10 +92,12 @@ Five more things keep the reproducers honest:
 - Case 4 gives each simulated agent a real OS pipe, so a leak is a real leaked file descriptor.
 - Case 6 uses Python's real `contextvars` on a real thread pool, so the failure is CPython's own `ValueError`.
 - Case 8 uses real threads and a real lock with a timeout; only the lease clock is simulated. It was
-  also checked against real upstream code before and after the fix (see the
-  [write-up](docs/cases/08-lease-renewal-blocked.md#check-against-real-upstream-code)).
+  also checked by hand against real upstream code before and after the fix. There the first run was
+  recorded as failed, but the double run was not reproduced, and the script for that check is not in this
+  repo (see the [write-up](docs/cases/08-lease-renewal-blocked.md#check-against-real-upstream-code)).
 - Case 7 models TypeScript code in Python on a fake event-loop clock, and says so. Its fixed version
-  is a bounded correction of the fork's fix, which a recurring freeze could defeat; the write-up shows both.
+  is a bounded correction of the fork's fix, which a recurring freeze could defeat; the write-up shows both,
+  and the one shape of freeze the fixed version still gets wrong.
 
 ## Repo layout
 

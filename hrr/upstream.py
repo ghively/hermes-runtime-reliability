@@ -10,22 +10,37 @@ from __future__ import annotations
 
 import hashlib
 import json
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
 RAW = "https://raw.githubusercontent.com/NousResearch/hermes-agent/{commit}/{path}"
 PINS = Path(__file__).with_name("upstream_pins.json")
+RETRY_WAITS = (5, 15, 30)  # seconds between tries when GitHub is busy
 
 
 class PinMismatch(RuntimeError):
     pass
 
 
+def _download(url: str) -> bytes:
+    """Read url. A "too many requests" or server error is tried again after a wait; anything else is raised at once."""
+    for wait in (*RETRY_WAITS, None):
+        try:
+            with urllib.request.urlopen(url, timeout=30) as resp:  # noqa: S310
+                return resp.read()
+        except urllib.error.HTTPError as err:
+            if wait is None or (err.code != 429 and err.code < 500):
+                raise
+            time.sleep(wait)
+    raise AssertionError("unreachable")
+
+
 def fetch(commit: str, rel_path: str, cache: Path) -> str:
     target = cache / commit / rel_path
     if not target.exists():
-        with urllib.request.urlopen(RAW.format(commit=commit, path=rel_path), timeout=30) as resp:  # noqa: S310
-            data = resp.read()
+        data = _download(RAW.format(commit=commit, path=rel_path))
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
     data = target.read_bytes()

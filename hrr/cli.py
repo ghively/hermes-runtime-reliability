@@ -75,6 +75,8 @@ def main(argv=None) -> int:
     up = sub.add_parser("upstream", help="check each case against pinned upstream source (downloads once)")
     up.add_argument("--cache", type=Path, default=Path(".upstream-cache"))
     parser.add_argument("--no-color", action="store_true")
+    for command in (run, up):   # accepted after the command too; SUPPRESS keeps a flag given before it
+        command.add_argument("--no-color", action="store_true", default=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     use_color = sys.stdout.isatty() and not args.no_color
     if args.cmd == "list":
