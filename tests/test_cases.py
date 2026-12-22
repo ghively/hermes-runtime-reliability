@@ -4,6 +4,7 @@ import json
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
+from unittest import mock
 
 from hrr import cases
 from hrr.cli import main
@@ -29,7 +30,8 @@ class EveryCase(unittest.TestCase):
             with self.subTest(case=case.number):
                 self.assertTrue((ROOT / case.doc).exists(), case.doc)
                 # an upstream issue with pinned source lines, or the author's fork
-                self.assertTrue(case.from_fork or (case.issues and case.evidence))
+                self.assertTrue(case.from_fork or case.issues)
+                self.assertTrue(case.evidence)
                 for ev in case.evidence:
                     self.assertIn(f"{ev.commit}:{ev.path}", pins)
 
@@ -37,6 +39,13 @@ class EveryCase(unittest.TestCase):
         with redirect_stdout(io.StringIO()) as out:
             self.assertEqual(main(["--no-color"]), 0)
         self.assertIn(f"{len(cases.ALL)} of {len(cases.ALL)} cases", out.getvalue())
+
+    def test_no_color_works_before_and_after_the_command(self):
+        for argv in (["--no-color", "run", "2"], ["run", "2", "--no-color"]):
+            with self.subTest(argv), redirect_stdout(io.StringIO()), mock.patch("hrr.cli.cmd_run", return_value=0) as run, \
+                    mock.patch("sys.stdout.isatty", return_value=True, create=True):
+                self.assertEqual(main(argv), 0)
+                self.assertEqual(run.call_args.args, ([2], False))
 
     def test_cli_rejects_an_unknown_case_number_cleanly(self):
         from contextlib import redirect_stderr
