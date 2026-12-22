@@ -50,6 +50,8 @@ and a 420 s delivery, and a second scheduler that claims the job only when it is
   and in the 150 s after it the job was not due again. The second delivery was not reproduced on real code
   in that setup.
 
+That check was run by hand. Its script and log are not in this repo.
+
 So on real code the confirmed effect is a delivered run recorded as failed, with its lease no longer
 renewed. Whether a second run follows depends on what the next scheduler tick finds.
 
